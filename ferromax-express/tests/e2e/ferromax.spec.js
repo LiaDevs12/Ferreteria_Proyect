@@ -96,16 +96,71 @@ test('CN-01 - Inicio de sesion del cliente', async ({ page }) => {
         fullPage: true
     });
 
+    
+
     await test.step('Cerrar sesion del cliente', async () => {
 
+        // Esperar la respuesta del backend.
+        const respuestaLogout = page.waitForResponse(
+            response =>
+                new URL(response.url()).pathname === '/api/auth/logout' &&
+                response.request().method() === 'POST'
+        );
+
+        // Cerrar sesion.
         await page.locator('[data-logout]').click();
 
-        await page.goto('/#/cuenta');
+        const respuesta = await respuestaLogout;
+
+        expect(respuesta.ok()).toBeTruthy();
+
+        // Esperar la redireccion al inicio.
+        await expect(page).toHaveURL(/\/#\/$/);
+
+        // Comprobar que el usuario ya no esta autenticado.
+        const acceso = page.getByRole('link', {
+            name: /Iniciar sesión Mi cuenta y pedidos/i
+        });
+
+        await expect(acceso).toBeVisible();
+
+        await expect(
+            page.locator('[data-logout]')
+        ).toHaveCount(0);
+
+        // Abrir nuevamente el formulario de acceso.
+        await acceso.click();
+
+        await expect(page).toHaveURL(/#\/cuenta$/);
 
         await expect(
             page.locator('#lf')
         ).toBeVisible();
+
+        await expect(
+            page.locator('#fm-login-email')
+        ).toBeVisible();
+
+        await expect(
+            page.locator('#fm-login-password')
+        ).toBeVisible();
+
+        await expect(
+            page.getByRole('heading', {
+                name: 'Mi perfil',
+                exact: true
+            })
+        ).toHaveCount(0);
+
+        // Guardar evidencia del cierre de sesion.
+        await page.screenshot({
+            path: test.info().outputPath(
+                'CN-01-sesion-cerrada.png'
+            ),
+            fullPage: true
+        });
     });
+
 });
 
 // ==========================================
@@ -113,6 +168,7 @@ test('CN-01 - Inicio de sesion del cliente', async ({ page }) => {
 // ==========================================
 
 test('CN-02 - Buscar producto y agregar al carrito', async ({ page }) => {
+
 
     await test.step('Abrir la tienda', async () => {
 
