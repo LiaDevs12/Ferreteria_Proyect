@@ -26,3 +26,29 @@ VALUES
 
 INSERT INTO existencias (id_producto, existencia_actual, existencia_minima, fecha_actualizacion)
 VALUES (66, 39, 0, '2026-12-01 00:10:38');
+-- Cliente ficticio para Playwright.
+
+INSERT INTO usuarios (
+    id_usuario,
+    nombre,
+    apellido_paterno,
+    correo,
+    password_hash,
+    rol,
+    activo
+)
+VALUES (
+    2,
+    'Cliente',
+    'QA',
+    'cliente@example.test',
+    @qa_client_hash,
+    'CLIENTE',
+    1
+);
+
+INSERT INTO clientes (
+    id_cliente,
+    id_usuario
+)
+VALUES (1, 2);

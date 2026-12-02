@@ -91,9 +91,14 @@ jobs:
           echo "MOBILE_API_SECRET=$mobile_secret" >> "$GITHUB_ENV"
       - name: Crear datos ficticios y entorno Newman
         run: node tests/fixtures/seed-qa.cjs
+
+      - name: Instalar Chromium para Playwright
+        run: npx playwright install --with-deps chromium
+
       - name: Compilar estilos
         run: npm run build:css
-      - name: Iniciar Express y ejecutar Newman
+
+      - name: Iniciar Express y ejecutar Newman y Playwright
         shell: bash
         run: |
           mkdir -p tests/reports
@@ -115,6 +120,7 @@ jobs:
             exit 1
           fi
           npm run test:integration
+          npm run test:e2e
       - name: Verificar resultados y publicar resumen
         run: |
           node <<'JS'
@@ -131,6 +137,37 @@ jobs:
             '| Indicador | Resultado |\n|---|---:|\n' +
             '| Solicitudes | 27 |\n| Validaciones aprobadas | 157 |\n| Fallos | 0 |\n');
           JS
+
+      - name: Publicar resumen de caja negra
+        run: |
+          node <<'JS'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync(
+              'tests/reports/playwright-resultados.json',
+              'utf8'
+          ));
+
+          const stats = report.stats;
+
+          if (
+              stats.expected !== 3 ||
+              stats.unexpected !== 0 ||
+              stats.skipped !== 0 ||
+              stats.flaky !== 0
+          ) {
+              throw new Error('Resultados E2E inesperados.');
+          }
+
+          fs.appendFileSync(
+              process.env.GITHUB_STEP_SUMMARY,
+              '## FerroMax - Caja negra\n\n' +
+              '| Indicador | Resultado |\n|---|---:|\n' +
+              '| Flujos aprobados | 3 |\n' +
+              '| Fallos | 0 |\n' +
+              '| Navegador | Chromium |\n'
+          );
+          JS
+
       - name: Eliminar archivos temporales privados
         if: always()
         run: |

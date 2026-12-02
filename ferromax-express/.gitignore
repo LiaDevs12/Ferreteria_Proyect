@@ -6,3 +6,6 @@ tests/postman/ferromax-local.postman_environment.json
 tests/reports/
 # Coleccion original de Postman (uso local)
 tests/postman/ferromax-caja-gris.postman_collection.json
+
+# Registro de ejecucion de JMeter
+jmeter.log
