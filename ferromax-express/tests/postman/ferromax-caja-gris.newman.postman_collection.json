@@ -1,0 +1,2153 @@
+{
+  "info": {
+    "name": "FerroMax - Actividad 4.1 - Caja Gris - Newman",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "53655903"
+  },
+  "item": [
+    {
+      "name": "01 - Salud y catalogo",
+      "item": [
+        {
+          "name": "CG-01 - Verificar conexion con MySQL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "",
+                  "pm.test(\"CG-01: Codigo HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"El estado de salud es correcto\", function () {",
+                  "    const respuesta = pm.response.json();",
+                  "    pm.expect(respuesta.ok).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CG-02 - Ruta de API inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"CG-02: Ruta inexistente HTTP 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"El mensaje de error es correcto\", function () {",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.error).to.eql(",
+                  "        \"Ruta de API no encontrada.\"",
+                  "    );",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/ruta-inexistente",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ruta-inexistente"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CG-03 - Consultar catalogo de productos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "",
+                  "pm.test(\"CG-03: Codigo HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta contiene un arreglo de productos\", function () {",
+                  "    const productos = pm.response.json();",
+                  "",
+                  "    pm.expect(productos).to.be.an('array');",
+                  "    pm.expect(productos.length).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"Los productos contienen los campos requeridos\", function () {",
+                  "    const productos = pm.response.json();",
+                  "",
+                  "    productos.forEach(producto => {",
+                  "        pm.expect(producto).to.include.all.keys(",
+                  "            'id',",
+                  "            'sku',",
+                  "            'name',",
+                  "            'price',",
+                  "            'stock'",
+                  "        );",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test(\"Los precios son numericos y no negativos\", function () {",
+                  "    const productos = pm.response.json();",
+                  "",
+                  "    productos.forEach(producto => {",
+                  "        pm.expect(producto.price).to.be.a('number');",
+                  "        pm.expect(producto.price).to.be.at.least(0);",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test(\"Las existencias son enteras y no negativas\", function () {",
+                  "    const productos = pm.response.json();",
+                  "",
+                  "    productos.forEach(producto => {",
+                  "        pm.expect(Number.isInteger(producto.stock)).to.eql(true);",
+                  "        pm.expect(producto.stock).to.be.at.least(0);",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CG-04 - Consultar producto individual",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "",
+                  "pm.test(\"CG-04: Codigo HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"El ID del producto es correcto\", function () {",
+                  "    const producto = pm.response.json();",
+                  "",
+                  "    pm.expect(Number(producto.id)).to.eql(66);",
+                  "});",
+                  "",
+                  "pm.test(\"El SKU del producto es correcto\", function () {",
+                  "    const producto = pm.response.json();",
+                  "",
+                  "    pm.expect(String(producto.sku)).to.eql('46252');",
+                  "});",
+                  "",
+                  "pm.test(\"El producto contiene los campos requeridos\", function () {",
+                  "    const producto = pm.response.json();",
+                  "",
+                  "    pm.expect(producto).to.include.all.keys(",
+                  "        'id',",
+                  "        'sku',",
+                  "        'name',",
+                  "        'price',",
+                  "        'stock'",
+                  "    );",
+                  "});",
+                  "",
+                  "pm.test(\"El precio es valido\", function () {",
+                  "    const producto = pm.response.json();",
+                  "",
+                  "    pm.expect(producto.price).to.be.a('number');",
+                  "    pm.expect(producto.price).to.be.at.least(0);",
+                  "});",
+                  "",
+                  "pm.test(\"Las existencias son validas\", function () {",
+                  "    const producto = pm.response.json();",
+                  "",
+                  "    pm.expect(Number.isInteger(producto.stock)).to.eql(true);",
+                  "    pm.expect(producto.stock).to.be.at.least(0);",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "pm.environment.unset(\"stock_inicial\");",
+                  "if (pm.response.code === 200) {",
+                  "    const p = pm.response.json();",
+                  "    pm.test(\"Datos de prueba: precio 319 y stock entre 4 y 99\", function () {",
+                  "        pm.expect(p.price).to.eql(319);",
+                  "        pm.expect(p.stock).to.be.within(4, 99);",
+                  "    });",
+                  "    if (p.price === 319 && Number.isInteger(p.stock) && p.stock >= 4 && p.stock <= 99) {",
+                  "        pm.environment.set(\"stock_inicial\", p.stock);",
+                  "        pm.environment.set(\"stock_ajustado\", p.stock + 5);",
+                  "        pm.environment.set(\"conteo_web\", p.stock - 2);",
+                  "        pm.environment.set(\"conteo_movil\", p.stock - 3);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/products/66",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "66"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CG-05 - Consultar producto inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "",
+                  "pm.test(\"CG-05: Codigo HTTP 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"El servidor devuelve un mensaje de error\", function () {",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta).to.have.property('error');",
+                  "    pm.expect(respuesta.error).to.be.a('string');",
+                  "    pm.expect(respuesta.error.length).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/products/999999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "999999"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CG-06 - Calculo de precios del carrito",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "",
+                  "pm.test(\"CG-06: Codigo HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"El carrito contiene el producto correcto\", function () {",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.items).to.be.an('array');",
+                  "    pm.expect(respuesta.items.length).to.eql(1);",
+                  "    pm.expect(String(respuesta.items[0].productId)).to.eql('66');",
+                  "});",
+                  "",
+                  "pm.test(\"La cantidad del producto es correcta\", function () {",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.items[0].quantity).to.eql(2);",
+                  "});",
+                  "",
+                  "pm.test(\"El precio unitario es correcto\", function () {",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.items[0].unitPrice).to.eql(319);",
+                  "});",
+                  "",
+                  "pm.test(\"El subtotal es correcto\", function () {",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.subtotal).to.eql(638);",
+                  "});",
+                  "",
+                  "pm.test(\"El costo de envio es correcto\", function () {",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.shipping).to.eql(129);",
+                  "});",
+                  "",
+                  "pm.test(\"El total del carrito es correcto\", function () {",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.total).to.eql(767);",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "\r\n{\r\n    \"lines\": [\r\n        {\r\n            \"productId\": \"66\",\r\n            \"quantity\": 2\r\n        }\r\n    ]\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/pricing",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pricing"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CG-07 - Cantidad con formato invalido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "",
+                  "pm.test(\"CG-07: Codigo HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"El producto con cantidad invalida es omitido\", function () {",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.items).to.be.an('array');",
+                  "    pm.expect(respuesta.items.length).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test(\"El subtotal es cero\", function () {",
+                  "    pm.expect(pm.response.json().subtotal).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test(\"No se genera costo de envio\", function () {",
+                  "    pm.expect(pm.response.json().shipping).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test(\"El total es cero\", function () {",
+                  "    pm.expect(pm.response.json().total).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "\r\n{\r\n    \"lines\": [\r\n        {\r\n            \"productId\": \"66\",\r\n            \"quantity\": \"abc\"\r\n        }\r\n    ]\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/pricing",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pricing"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CG-08 - Campos obligatorios faltantes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "",
+                  "pm.test(\"CG-08: Codigo HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"El campo faltante se procesa como carrito vacio\", function () {",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.items).to.be.an('array');",
+                  "    pm.expect(respuesta.items.length).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test(\"El subtotal es cero\", function () {",
+                  "    pm.expect(pm.response.json().subtotal).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test(\"El costo de envio es cero\", function () {",
+                  "    pm.expect(pm.response.json().shipping).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test(\"El total es cero\", function () {",
+                  "    pm.expect(pm.response.json().total).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/pricing",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pricing"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CG-09 - Cantidad negativa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "",
+                  "pm.test(\"CG-09: Codigo HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"El producto con cantidad negativa es omitido\", function () {",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.items).to.be.an('array');",
+                  "    pm.expect(respuesta.items.length).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test(\"No se genera un subtotal negativo\", function () {",
+                  "    pm.expect(pm.response.json().subtotal).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test(\"El costo de envio es cero\", function () {",
+                  "    pm.expect(pm.response.json().shipping).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test(\"No se genera un total negativo\", function () {",
+                  "    pm.expect(pm.response.json().total).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "\r\n{\r\n    \"lines\": [\r\n        {\r\n            \"productId\": \"66\",\r\n            \"quantity\": -5\r\n        }\r\n    ]\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/pricing",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pricing"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CG-10 - Cantidad superior al stock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "",
+                  "pm.test(\"CG-10: Codigo HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"El carrito contiene el producto correcto\", function () {",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.items).to.be.an('array');",
+                  "    pm.expect(respuesta.items.length).to.eql(1);",
+                  "    pm.expect(String(respuesta.items[0].productId)).to.eql('66');",
+                  "});",
+                  "",
+                  "pm.test(\"La cantidad se ajusta al stock disponible\", function () {",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.items[0].quantity).to.eql(Number(pm.environment.get(\"stock_inicial\")));",
+                  "});",
+                  "",
+                  "pm.test(\"La cantidad es inferior a la solicitada\", function () {",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.items[0].quantity).to.be.below(100);",
+                  "});",
+                  "",
+                  "pm.test(\"El subtotal se calcula correctamente\", function () {",
+                  "    pm.expect(pm.response.json().subtotal).to.eql(Number(pm.environment.get(\"stock_inicial\")) * 319);",
+                  "});",
+                  "",
+                  "pm.test(\"Se aplica el envio gratuito\", function () {",
+                  "    pm.expect(pm.response.json().shipping).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test(\"El total del carrito es correcto\", function () {",
+                  "    pm.expect(pm.response.json().total).to.eql(Number(pm.environment.get(\"stock_inicial\")) * 319);",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "\r\n{\r\n    \"lines\": [\r\n        {\r\n            \"productId\": \"66\",\r\n            \"quantity\": 100\r\n        }\r\n    ]\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/pricing",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pricing"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CG-11 - Aplicacion de envio gratuito",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "",
+                  "pm.test(\"CG-11: Codigo HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"El carrito contiene el producto correcto\", function () {",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.items).to.be.an('array');",
+                  "    pm.expect(respuesta.items.length).to.eql(1);",
+                  "    pm.expect(String(respuesta.items[0].productId)).to.eql('66');",
+                  "});",
+                  "",
+                  "pm.test(\"La cantidad solicitada es correcta\", function () {",
+                  "    pm.expect(pm.response.json().items[0].quantity).to.eql(4);",
+                  "});",
+                  "",
+                  "pm.test(\"El subtotal es correcto\", function () {",
+                  "    pm.expect(pm.response.json().subtotal).to.eql(1276);",
+                  "});",
+                  "",
+                  "pm.test(\"El subtotal alcanza el minimo de envio gratuito\", function () {",
+                  "    pm.expect(pm.response.json().subtotal).to.be.at.least(999);",
+                  "});",
+                  "",
+                  "pm.test(\"El costo de envio es cero\", function () {",
+                  "    pm.expect(pm.response.json().shipping).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test(\"El total coincide con el subtotal\", function () {",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.total).to.eql(respuesta.subtotal);",
+                  "    pm.expect(respuesta.total).to.eql(1276);",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "\r\n{\r\n    \"lines\": [\r\n        {\r\n            \"productId\": \"66\",\r\n            \"quantity\": 4\r\n        }\r\n    ]\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/pricing",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pricing"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Autenticacion y permisos",
+      "item": [
+        {
+          "name": "CG-12 - Acceso sin autenticacion",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "",
+                  "pm.test(\"CG-12: Acceso no autorizado HTTP 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"El servidor devuelve un mensaje de error\", function () {",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta).to.have.property('error');",
+                  "    pm.expect(respuesta.error).to.be.a('string');",
+                  "    pm.expect(respuesta.error.length).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/admin/dashboard",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CG-13 - Token de autenticacion invalido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "",
+                  "pm.test(\"CG-13: Token invalido rechazado con HTTP 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"El servidor devuelve un mensaje de error\", function () {",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta).to.have.property('error');",
+                  "    pm.expect(respuesta.error).to.be.a('string');",
+                  "    pm.expect(respuesta.error.length).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "token_invalido_ferromax_123",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/mobile/reports",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "mobile",
+                "reports"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CG-14 - Token expirado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"CG-14: Token expirado rechazado con HTTP 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"El mensaje de autenticacion es correcto\", function () {",
+                  "    pm.expect(pm.response.json().error).to.eql(",
+                  "        \"Token de empleado inválido o vencido.\"",
+                  "    );",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{expired_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/mobile/reports",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "mobile",
+                "reports"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CG-15 - Autenticacion valida de empleado",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"login_json\", JSON.stringify({email: pm.environment.get(\"empleado_email\"), password: pm.environment.get(\"empleado_password\")}));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "",
+                  "pm.test(\"CG-15: Inicio de sesion exitoso HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"El servidor genera un token\", function () {",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.token).to.be.a('string');",
+                  "    pm.expect(respuesta.token.length).to.be.above(0);",
+                  "    pm.expect(respuesta.token.split('.').length).to.eql(2);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta contiene informacion del empleado\", function () {",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.usuario).to.include.all.keys(",
+                  "        'id',",
+                  "        'nombre',",
+                  "        'correo',",
+                  "        'rol'",
+                  "    );",
+                  "});",
+                  "",
+                  "pm.test(\"El empleado tiene un rol autorizado\", function () {",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.usuario.rol).to.be.oneOf([",
+                  "        'INVENTARIO',",
+                  "        'ADMINISTRADOR'",
+                  "    ]);",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "// Guardar automaticamente el token de autenticacion",
+                  "pm.environment.unset(\"mobile_token\");",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    if (typeof respuesta.token === \"string\" && respuesta.token.length > 0) {",
+                  "        pm.environment.set(\"mobile_token\", respuesta.token);",
+                  "    }",
+                  "}",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{login_json}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/mobile/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "mobile",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CG-15B - Inicio de sesion administrativa",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"login_json\", JSON.stringify({email: pm.environment.get(\"empleado_email\"), password: pm.environment.get(\"empleado_password\")}));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"CG-15B: Inicio de sesion exitoso HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta contiene informacion del usuario\", function () {",
+                  "    const usuario = pm.response.json();",
+                  "",
+                  "    pm.expect(usuario).to.include.all.keys(",
+                  "        'id',",
+                  "        'nombre',",
+                  "        'correo',",
+                  "        'rol'",
+                  "    );",
+                  "});",
+                  "",
+                  "pm.test(\"El usuario tiene rol ADMINISTRADOR\", function () {",
+                  "    pm.expect(pm.response.json().rol).to.eql(",
+                  "        'ADMINISTRADOR'",
+                  "    );",
+                  "});",
+                  "",
+                  "pm.test(\"El servidor establece una cookie de sesion\", function () {",
+                  "    pm.expect(",
+                  "        pm.response.headers.has('Set-Cookie')",
+                  "    ).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{login_json}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CG-16 - Consultar inventario movil",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "",
+                  "pm.test(\"CG-16: Codigo HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"El inventario contiene productos\", function () {",
+                  "    const productos = pm.response.json();",
+                  "",
+                  "    pm.expect(productos).to.be.an('array');",
+                  "    pm.expect(productos.length).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"Los productos tienen los campos requeridos\", function () {",
+                  "    const productos = pm.response.json();",
+                  "",
+                  "    productos.forEach(producto => {",
+                  "        pm.expect(producto).to.include.all.keys(",
+                  "            'id',",
+                  "            'sku',",
+                  "            'nombre',",
+                  "            'unidad',",
+                  "            'stock'",
+                  "        );",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test(\"Las existencias son validas\", function () {",
+                  "    const productos = pm.response.json();",
+                  "",
+                  "    productos.forEach(producto => {",
+                  "        pm.expect(producto.stock).to.not.be.null;",
+                  "        pm.expect(producto.stock).to.not.eql('');",
+                  "        pm.expect(Number(producto.stock)).to.be.at.least(0);",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test(\"El producto de prueba existe en el inventario\", function () {",
+                  "    const productos = pm.response.json();",
+                  "",
+                  "    const producto = productos.find(",
+                  "        p => String(p.id) === '66'",
+                  "    );",
+                  "",
+                  "    pm.expect(producto).to.exist;",
+                  "    pm.expect(String(producto.sku)).to.eql('46252');",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/admin/inventory/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "inventory",
+                "products"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CG-17 - Validacion de permisos por rol",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "",
+                  "pm.test(\"CG-17: Acceso prohibido HTTP 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"El sistema restringe el acceso por rol\", function () {",
+                  "    pm.expect(pm.response.json().error).to.eql(",
+                  "        \"Solo el personal de inventario puede enviar este formulario.\"",
+                  "    );",
+                  "});",
+                  "",
+                  "pm.test(\"No se devuelve un identificador de incidencia\", function () {",
+                  "    pm.expect(pm.response.json()).to.not.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "\r\n{\r\n    \"productoId\": 66,\r\n    \"tipo\": \"FALTANTE\",\r\n    \"cantidadContada\": 32,\r\n    \"descripcion\": \"Prueba QA CG-17 de permisos de inventario.\",\r\n    \"prioridad\": \"MEDIA\",\r\n    \"foto\": null\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/inventory/reports",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "inventory",
+                "reports"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CG-15C - Inicio de sesion de inventario",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"login_json\", JSON.stringify({email: pm.environment.get(\"inventario_email\"), password: pm.environment.get(\"inventario_password\")}));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "",
+                  "pm.test(\"CG-15C: Inicio de sesion exitoso\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"El usuario tiene rol INVENTARIO\", function () {",
+                  "    pm.expect(pm.response.json().rol).to.eql('INVENTARIO');",
+                  "});",
+                  "",
+                  "pm.test(\"El usuario tiene un identificador\", function () {",
+                  "    pm.expect(pm.response.json().id).to.exist;",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{login_json}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Reportes",
+      "item": [
+        {
+          "name": "CG-18 - Registro exitoso de incidencia",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "",
+                  "pm.test(\"CG-18: Incidencia creada HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"Se genera un identificador de incidencia\", function () {",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(Number(respuesta.id)).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"La incidencia queda en estado PENDIENTE\", function () {",
+                  "    pm.expect(pm.response.json().estado).to.eql('PENDIENTE');",
+                  "});",
+                  "",
+                  "pm.test(\"El mensaje de confirmacion es correcto\", function () {",
+                  "    pm.expect(pm.response.json().message).to.eql(",
+                  "        'Reporte enviado al administrador.'",
+                  "    );",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "// Guardar el ID de la incidencia",
+                  "pm.environment.unset(\"incidencia_id\");",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set(",
+                  "        \"incidencia_id\",",
+                  "        pm.response.json().id",
+                  "    );",
+                  "}",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productoId\": 66,\n  \"tipo\": \"FALTANTE\",\n  \"cantidadContada\": {{conteo_web}},\n  \"descripcion\": \"Prueba QA CG-18: discrepancia de dos piezas en el inventario.\",\n  \"prioridad\": \"MEDIA\",\n  \"foto\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/inventory/reports",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "inventory",
+                "reports"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CG-19 - Incidencia con producto inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "",
+                  "pm.test(\"CG-19: Producto inexistente HTTP 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"El mensaje de error es correcto\", function () {",
+                  "    pm.expect(pm.response.json().error).to.eql(",
+                  "        \"El producto no existe.\"",
+                  "    );",
+                  "});",
+                  "",
+                  "pm.test(\"No se genera un identificador de incidencia\", function () {",
+                  "    pm.expect(pm.response.json()).to.not.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "    "
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "\r\n{\r\n    \"productoId\": 999999,\r\n    \"tipo\": \"FALTANTE\",\r\n    \"cantidadContada\": 5,\r\n    \"descripcion\": \"Prueba QA CG-19: reporte de un producto inexistente.\",\r\n    \"prioridad\": \"MEDIA\",\r\n    \"foto\": null\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/inventory/reports",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "inventory",
+                "reports"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CG-20 - Incidencia con cantidad invalida",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "",
+                  "pm.test(\"CG-20: Cantidad invalida HTTP 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"El mensaje de error es correcto\", function () {",
+                  "    pm.expect(pm.response.json().error).to.eql(",
+                  "        \"Introduce una cantidad contada válida.\"",
+                  "    );",
+                  "});",
+                  "",
+                  "pm.test(\"No se genera un identificador de incidencia\", function () {",
+                  "    pm.expect(pm.response.json()).to.not.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "\r\n{\r\n    \"productoId\": 66,\r\n    \"tipo\": \"FALTANTE\",\r\n    \"cantidadContada\": -5,\r\n    \"descripcion\": \"Prueba QA CG-20: cantidad contada negativa.\",\r\n    \"prioridad\": \"MEDIA\",\r\n    \"foto\": null\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/inventory/reports",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "inventory",
+                "reports"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CG-21 - Incidencia con descripcion invalida",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "",
+                  "pm.test(\"CG-21: Descripcion invalida HTTP 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"El mensaje de error es correcto\", function () {",
+                  "    pm.expect(pm.response.json().error).to.eql(",
+                  "        \"La descripción debe contener entre 10 y 2000 caracteres.\"",
+                  "    );",
+                  "});",
+                  "",
+                  "pm.test(\"No se genera un identificador de incidencia\", function () {",
+                  "    pm.expect(pm.response.json()).to.not.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "\r\n{\r\n    \"productoId\": 66,\r\n    \"tipo\": \"FALTANTE\",\r\n    \"cantidadContada\": 32,\r\n    \"descripcion\": \"QA-CG21\",\r\n    \"prioridad\": \"MEDIA\",\r\n    \"foto\": null\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/inventory/reports",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "inventory",
+                "reports"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CG-22 - Registro de reporte mediante token movil",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "",
+                  "pm.test(\"CG-22: Reporte movil creado HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"Se genera un identificador de incidencia\", function () {",
+                  "    pm.expect(Number(pm.response.json().id)).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"La incidencia queda en estado PENDIENTE\", function () {",
+                  "    pm.expect(pm.response.json().estado).to.eql('PENDIENTE');",
+                  "});",
+                  "",
+                  "pm.test(\"El mensaje de confirmacion es correcto\", function () {",
+                  "    pm.expect(pm.response.json().message).to.eql(",
+                  "        'Reporte recibido por FerreMax.'",
+                  "    );",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "pm.environment.unset(\"incidencia_movil_id\");",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set(",
+                  "        \"incidencia_movil_id\",",
+                  "        pm.response.json().id",
+                  "    );",
+                  "}",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{mobile_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productoId\": 66,\n  \"tipo\": \"FALTANTE\",\n  \"cantidadSistema\": {{stock_inicial}},\n  \"cantidadContada\": {{conteo_movil}},\n  \"descripcion\": \"Prueba QA CG-22: reporte enviado mediante autenticacion movil.\",\n  \"prioridad\": \"ALTA\",\n  \"foto\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/mobile/reports",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "mobile",
+                "reports"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Ajuste de inventario",
+      "item": [
+        {
+          "name": "Preparacion CG-24 - Restaurar sesion administrativa",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"login_json\", JSON.stringify({email: pm.environment.get(\"empleado_email\"), password: pm.environment.get(\"empleado_password\")}));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Preparacion CG-24: Inicio de sesion exitoso HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta contiene informacion del usuario\", function () {",
+                  "    const usuario = pm.response.json();",
+                  "",
+                  "    pm.expect(usuario).to.include.all.keys(",
+                  "        'id',",
+                  "        'nombre',",
+                  "        'correo',",
+                  "        'rol'",
+                  "    );",
+                  "});",
+                  "",
+                  "pm.test(\"El usuario tiene rol ADMINISTRADOR\", function () {",
+                  "    pm.expect(pm.response.json().rol).to.eql(",
+                  "        'ADMINISTRADOR'",
+                  "    );",
+                  "});",
+                  "",
+                  "pm.test(\"El servidor establece una cookie de sesion\", function () {",
+                  "    pm.expect(",
+                  "        pm.response.headers.has('Set-Cookie')",
+                  "    ).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{login_json}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CG-24 - Registro de movimiento de inventario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"CG-24: Producto actualizado HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta tiene formato JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"El mensaje de actualizacion es correcto\", function () {",
+                  "    pm.expect(pm.response.json().message).to.eql(",
+                  "        \"Producto y especificaciones actualizados correctamente.\"",
+                  "    );",
+                  "});",
+                  "",
+                  "pm.test(\"No se devuelve un mensaje de error\", function () {",
+                  "    pm.expect(pm.response.json()).to.not.have.property('error');",
+                  "});",
+                  "",
+                  "pm.test(\"Tiempo de respuesta inferior a 2000 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"46252\",\n  \"nombre\": \"Extensión eléctrica uso rudo 10 m calibre 16 Volteck\",\n  \"descripcion\": \"Extensión reforzada para exteriores y taller con clavija aterrizada y cubierta termoplástica.\",\n  \"id_categoria\": 10,\n  \"id_marca\": 29,\n  \"precio\": 319,\n  \"unidad_venta\": \"PIEZA\",\n  \"activo\": 1,\n  \"stock\": {{stock_ajustado}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/products/66",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "products",
+                "66"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verificacion CG-24 - Stock actualizado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Stock actualizado en cinco unidades\", () => pm.expect(pm.response.json().stock).to.eql(Number(pm.environment.get(\"stock_ajustado\"))));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/products/66",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "66"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

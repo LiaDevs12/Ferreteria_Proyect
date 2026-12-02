@@ -1,0 +1,138 @@
+name: FerroMax - QA
+
+on:
+  push:
+    branches:
+      - pruebas-de-software
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Pruebas unitarias
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: ferromax-express
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: ferromax-express/package-lock.json
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Ejecutar pruebas unitarias
+        run: npm test
+      - name: Compilar estilos
+        run: npm run build:css
+
+  integration-tests:
+    name: Pruebas de caja gris (Newman)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ferromax-express
+    env:
+      NODE_ENV: test
+      PORT: '3000'
+      DB_HOST: 127.0.0.1
+      DB_NAME: ferromax_qa
+      DB_USER: ferromax_ci
+      # Credenciales ficticias de un servicio temporal, no de Railway.
+      DB_PASSWORD: ferromax-ci-db-only
+      QA_FIXTURE_MODE: ci
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: ferromax-ci-root-only
+          MARIADB_DATABASE: ferromax_qa
+          MARIADB_USER: ferromax_ci
+          MARIADB_PASSWORD: ferromax-ci-db-only
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: ferromax-express/package-lock.json
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Importar estructura SQL y configurar entorno temporal
+        env:
+          DB_CONTAINER: ${{ job.services.mariadb.id }}
+          QA_DB_PORT: ${{ job.services.mariadb.ports[3306] }}
+        run: |
+          docker exec -i "$DB_CONTAINER" sh -c 'MYSQL_PWD="$MARIADB_PASSWORD" mariadb -u "$MARIADB_USER" "$MARIADB_DATABASE"' < tests/fixtures/schema-qa.sql
+          echo "DB_PORT=$QA_DB_PORT" >> "$GITHUB_ENV"
+          mobile_secret="$(node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))")"
+          echo "::add-mask::$mobile_secret"
+          echo "MOBILE_API_SECRET=$mobile_secret" >> "$GITHUB_ENV"
+      - name: Crear datos ficticios y entorno Newman
+        run: node tests/fixtures/seed-qa.cjs
+      - name: Compilar estilos
+        run: npm run build:css
+      - name: Iniciar Express y ejecutar Newman
+        shell: bash
+        run: |
+          mkdir -p tests/reports
+          node server.js > tests/reports/servidor-ci.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for i in {1..60}; do
+            if curl -fsS --max-time 3 http://localhost:3000/api/health > /dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo 'Express no inicio correctamente.'
+            tail -n 40 tests/reports/servidor-ci.log
+            exit 1
+          fi
+          npm run test:integration
+      - name: Verificar resultados y publicar resumen
+        run: |
+          node <<'JS'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync('tests/reports/ferromax-resultados.json', 'utf8'));
+          const { stats, failures } = report.run;
+          if (stats.requests.total !== 27 || stats.requests.failed !== 0 ||
+              stats.assertions.total !== 157 || stats.assertions.failed !== 0 ||
+              failures.length !== 0) {
+            throw new Error('La ejecucion no coincide con las 27 solicitudes y 157 validaciones esperadas.');
+          }
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+            '## FerroMax - Caja gris\n\n' +
+            '| Indicador | Resultado |\n|---|---:|\n' +
+            '| Solicitudes | 27 |\n| Validaciones aprobadas | 157 |\n| Fallos | 0 |\n');
+          JS
+      - name: Eliminar archivos temporales privados
+        if: always()
+        run: |
+          rm -f tests/postman/ferromax-local.postman_environment.json
+          rm -rf tests/reports
